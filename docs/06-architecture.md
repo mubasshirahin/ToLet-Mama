@@ -140,8 +140,8 @@ flowchart TB
 
     GoogleAPI["«external» Google OAuth<br/>tokeninfo"]
 
-    Repo -- "push to main" --> GA
-    GA -- "scp release.tar.gz<br/>ssh: migrate, optimize" --> Laravel
+    Repo -- "push / pull request" --> GA
+    GA -- "after CI passes:<br/>scp release.tar.gz<br/>ssh: migrate, optimize" --> Laravel
     SPA -- "HTTPS" --> WS
     WS --> APP
     WS --> API
@@ -167,23 +167,51 @@ flowchart LR
 
 ## 6.4 CI/CD pipeline
 
+The pipeline is defined in [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml). It has three jobs: two CI jobs that run in parallel, and one gated CD job.
+
 ```mermaid
 flowchart LR
-    A[git push main] --> B[Checkout]
-    B --> C[Set up PHP 8.4]
-    C --> D[composer install<br/>--no-dev --optimize-autoloader]
-    D --> E[Set up Node LTS]
-    E --> F[npm ci + vite build<br/>→ backend/public/app]
-    F --> G{SPA index.html<br/>exists?}
-    G -- No --> X[❌ Fail build]
-    G -- Yes --> H[tar release.tar.gz<br/>vendor + public/app]
-    H --> I[SSH key from<br/>GitHub Secrets]
-    I --> J[scp to server]
-    J --> K[Extract · chmod storage]
-    K --> L[php artisan migrate --force]
-    L --> M[php artisan optimize]
-    M --> N[✅ Live]
+    T([push to main<br/>or pull request]) --> FE
+    T --> BE
+
+    subgraph CI["CI: runs on every change"]
+        direction TB
+        subgraph FE["frontend job"]
+            direction TB
+            F1[npm ci] --> F2[Oxlint] --> F3[vite build] --> F4{index.html<br/>exists?} --> F5[Upload SPA<br/>artifact]
+        end
+        subgraph BE["backend job · matrix PHP 8.4 / 8.5"]
+            direction TB
+            B1[composer install] --> B2[.env + key:generate] --> B3[PHPUnit<br/>SQLite in-memory]
+        end
+    end
+
+    FE --> G
+    BE --> G
+    G{"push to main<br/>and DEPLOY_ENABLED<br/>== true?"}
+    G -- no --> SK[⏭️ Deploy skipped]
+
+    subgraph CD["CD: deploy job · environment production"]
+        direction TB
+        D1[composer install --no-dev] --> D2[Download CI<br/>SPA artifact] --> D3[tar release.tar.gz] --> D4[SSH key from<br/>Secrets] --> D5[scp to server] --> D6[extract · migrate --force<br/>· optimize] --> D7[✅ Live]
+    end
+    G -- yes --> D1
 ```
+
+| Design choice | Why |
+| --- | --- |
+| **CI on every pull request** | Broken code is caught before it reaches `main` |
+| **Frontend and backend run in parallel** | Faster feedback; one failing side doesn't hide the other |
+| **PHP version matrix (8.4, 8.5)** | Shows the API works on the current and the next PHP release |
+| **In-memory SQLite for tests** | No database service needed, so tests are fast and isolated |
+| **Deploy `needs` both CI jobs** | Nothing is deployed unless every check passes |
+| **Build once, deploy the artifact** | The bundle that was tested is exactly the one that ships |
+| **Deploy behind a `DEPLOY_ENABLED` variable** | Deployment can be turned on or off from repository settings without changing code |
+| **Host and user in variables, key in Secrets** | No server details or credentials are stored in the repository |
+| **`concurrency` with cancel-in-progress** | A newer push cancels an older run on the same branch |
+
+> [!NOTE]
+> The production server was provided by the university and has been shut down, so `DEPLOY_ENABLED` is currently off. The deploy job is skipped and CI keeps running on every change.
 
 ## 6.5 Security design
 
@@ -230,4 +258,4 @@ flowchart LR
 | Auth | **Sanctum** | Lightweight token auth that suits SPAs |
 | Database | **MySQL 8** | Relational integrity (FKs), JSON columns, well supported on shared hosting |
 | Environment | **Docker Compose** | Same setup on every machine, one-command start |
-| CI/CD | **GitHub Actions** | Deploys automatically on every merge |
+| CI/CD | **GitHub Actions** | Lints, builds and tests every change; deploys `main` behind a switch |

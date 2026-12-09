@@ -97,7 +97,7 @@ Thousands of university students and bachelors move to Dhaka every year. Finding
 | NFR-05 | **Performance** | Listings are paginated (12 per page), frequent queries are indexed, and the SPA is built and minified by Vite. |
 | NFR-06 | **Portability** | The whole stack runs with one command (`docker compose up`). |
 | NFR-07 | **Maintainability** | The code is layered (SPA, REST API, ORM, database), uses a shared UI library and is linted with Oxlint and Pint. |
-| NFR-08 | **Deployability** | Every push to `main` is built and deployed automatically by GitHub Actions, including database migrations. |
+| NFR-08 | **Deployability** | Every push and pull request is linted, built and tested by GitHub Actions. When deployment is enabled, `main` is deployed automatically after CI passes, including database migrations. |
 | NFR-09 | **Reliability** | Foreign keys use cascade or null-on-delete rules, so no orphaned records are left behind. |
 
 ## 1.7 Business rules

@@ -23,12 +23,12 @@ in-app messaging, viewing appointments and roommate matching.
 </p>
 
 <p>
-  <a href="https://github.com/mubasshirahin/ToLet-Mama/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/mubasshirahin/ToLet-Mama/deploy.yml?branch=main&label=deploy&style=flat-square" alt="Deploy status" /></a>
+  <a href="https://github.com/mubasshirahin/ToLet-Mama/actions/workflows/ci-cd.yml"><img src="https://img.shields.io/github/actions/workflow/status/mubasshirahin/ToLet-Mama/ci-cd.yml?branch=main&label=CI%2FCD&style=flat-square" alt="CI/CD status" /></a>
   <img src="https://img.shields.io/github/last-commit/mubasshirahin/ToLet-Mama?style=flat-square" alt="Last commit" />
   <img src="https://img.shields.io/github/repo-size/mubasshirahin/ToLet-Mama?style=flat-square" alt="Repo size" />
 </p>
 
-[About](#about) · [Features](#features) · [Screenshots](#screenshots) · [Design docs](#design-documentation) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api-overview) · [Deployment](#deployment)
+[About](#about) · [Features](#features) · [Screenshots](#screenshots) · [Design docs](#design-documentation) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api-overview) · [CI/CD](#cicd)
 
 </div>
 
@@ -318,7 +318,7 @@ ToLet-Mama/
 │   └── screenshots/          # README images
 ├── docker-compose.yml        # Local development stack
 ├── docker-compose.prod.yml   # Production stack
-└── .github/workflows/        # CI/CD deploy pipeline
+└── .github/workflows/        # CI/CD pipeline (lint, test, build, deploy)
 ```
 
 ## API overview
@@ -345,14 +345,30 @@ All endpoints are under `/api`. Routes marked 🔒 need a Sanctum bearer token. 
 
 </details>
 
-## Deployment
+## CI/CD
 
-Every push to `main` triggers the [**Deploy to production**](.github/workflows/deploy.yml) workflow, which:
+The [**CI/CD workflow**](.github/workflows/ci-cd.yml) runs on GitHub Actions:
 
-1. Installs PHP 8.4 and the Composer dependencies (`--no-dev`, optimized autoloader)
-2. Builds the React app into `backend/public/app`
-3. Packages the runtime files into a single release archive
-4. Uploads it over SSH, then runs the migrations and `php artisan optimize` on the server
+```mermaid
+flowchart LR
+    P([push / pull request]) --> FE[Frontend<br/>Oxlint · Vite build]
+    P --> BE[Backend<br/>PHPUnit · PHP 8.4 / 8.5]
+    FE --> G{main branch and<br/>DEPLOY_ENABLED?}
+    BE --> G
+    G -- yes --> D[Deploy over SSH<br/>migrate · optimize]
+    G -- no --> S[Skip deploy]
+```
+
+| Stage | Runs on | What it does |
+| --- | --- | --- |
+| **CI: frontend** | Every push and pull request | Lints with Oxlint, builds the React app, uploads the bundle as an artifact |
+| **CI: backend** | Every push and pull request | Runs the PHPUnit feature tests on a PHP 8.4 / 8.5 matrix, using in-memory SQLite |
+| **CD: deploy** | `main`, after both CI jobs pass | Installs production dependencies, reuses the CI bundle, uploads a release over SSH, then runs migrations and `php artisan optimize` |
+
+Deployment is controlled by repository settings, not code. It runs only when the repository variable `DEPLOY_ENABLED` is `true`, using the `DEPLOY_USER` and `DEPLOY_HOST` variables and the `SSH_PRIVATE_KEY` secret.
+
+> [!NOTE]
+> The app was deployed to a university-provided server that has since been shut down, so `DEPLOY_ENABLED` is currently off and the deploy stage is skipped. CI still runs on every change.
 
 ## Author
 
