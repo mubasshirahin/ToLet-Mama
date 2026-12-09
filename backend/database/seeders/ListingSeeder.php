@@ -72,7 +72,7 @@ class ListingSeeder extends Seeder
                 'location' => 'Mirpur 10, Dhaka',
                 'type' => 'Shared Room',
                 'status' => 'available',
-                'description' => 'Shared room near Mirpur 10. Ideal for students and job holders. All utilities included.',
+                'description' => 'Shared room near Mirpur 10. Ideal for bachelor students. All utilities included.',
                 'images' => [
                     'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
@@ -104,18 +104,18 @@ class ListingSeeder extends Seeder
                 'available_from' => '2026-10-01',
             ],
             [
-                'title' => 'Family Flat in Uttara',
+                'title' => 'Bachelor Flat for 3 Students in Uttara',
                 'price' => '28,000',
                 'location' => 'Uttara Sector 7, Dhaka',
                 'type' => 'Flat',
                 'status' => 'available',
-                'description' => 'Spacious 3-bedroom flat perfect for families. Close to Uttara metro and markets.',
+                'description' => 'Spacious 3-bedroom flat for a group of bachelor students to share. Close to Uttara metro and universities in Uttara.',
                 'images' => [
                     'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
                 ],
-                'highlights' => ['Family Friendly', 'Near Metro', 'Spacious'],
+                'highlights' => ['Bachelors Welcome', 'Near Metro', 'Split Rent ~9,300 Each'],
                 'specs' => ['3 Bed', '2 Bath', '1400 sqft'],
                 'amenities' => ['WiFi', 'AC', 'Generator', 'Lift', 'Parking', 'CCTV'],
                 'rules' => ['No Smoking', 'No Pets', 'No Subletting'],
@@ -128,7 +128,7 @@ class ListingSeeder extends Seeder
                 'location' => 'Mohammadpur, Dhaka',
                 'type' => 'Single Room',
                 'status' => 'available',
-                'description' => 'Affordable room in Mohammadpur with basic amenities. Good for single working professionals.',
+                'description' => 'Affordable single room in Mohammadpur with basic amenities. Good for a bachelor student on a tight budget.',
                 'images' => [
                     'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=80',
@@ -146,7 +146,7 @@ class ListingSeeder extends Seeder
                 'location' => 'Bashundhara R/A Block C, Dhaka',
                 'type' => 'Apartment',
                 'status' => 'booked',
-                'description' => 'Brand new 3-bedroom apartment in Bashundhara. Club facilities, 24/7 security.',
+                'description' => 'Brand new 3-bedroom apartment in Bashundhara, near NSU and IUB. Suits a group of bachelor students sharing rent. Club facilities, 24/7 security.',
                 'images' => [
                     'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
@@ -165,7 +165,7 @@ class ListingSeeder extends Seeder
                 'location' => 'Nilkhet, Dhaka',
                 'type' => 'Flat',
                 'status' => 'available',
-                'description' => '2-bedroom flat very close to Dhaka University campus. Great for students and faculty.',
+                'description' => '2-bedroom flat very close to Dhaka University campus. Great for two students sharing.',
                 'images' => [
                     'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80',
                     'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
