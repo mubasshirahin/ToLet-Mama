@@ -1,47 +1,289 @@
+<div align="center">
+
+<img src="docs/screenshots/hero.png" alt="To-Let Mama: Find What Moves You" width="100%" />
+
 # To-Let Mama
 
-To-Let Mama is a rental-listing app for students and property owners. The frontend uses React and Vite; the API is Laravel; MySQL and the application run with Docker Compose.
+**The Dhaka rental authority: verified rooms, flats and tenants across the city.**
 
-## Run locally with Docker
+A full-stack rental marketplace that connects students and tenants with property owners,
+with a scroll-driven 3D landing experience, in-app messaging, viewing appointments and roommate matching.
 
-1. Install Docker Desktop and start its Linux container engine.
-2. From the repository root, create the frontend environment file:
+<p>
+  <img src="https://img.shields.io/badge/React-19-2B1810?style=for-the-badge&logo=react&logoColor=F8F1E1" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8-2B1810?style=for-the-badge&logo=vite&logoColor=F8F1E1" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-2B1810?style=for-the-badge&logo=tailwindcss&logoColor=F8F1E1" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Three.js-3D-2B1810?style=for-the-badge&logo=threedotjs&logoColor=F8F1E1" alt="Three.js" />
+  <br />
+  <img src="https://img.shields.io/badge/Laravel-13-6B3E26?style=for-the-badge&logo=laravel&logoColor=F8F1E1" alt="Laravel 13" />
+  <img src="https://img.shields.io/badge/PHP-8.4-6B3E26?style=for-the-badge&logo=php&logoColor=F8F1E1" alt="PHP 8.4" />
+  <img src="https://img.shields.io/badge/MySQL-8-6B3E26?style=for-the-badge&logo=mysql&logoColor=F8F1E1" alt="MySQL 8" />
+  <img src="https://img.shields.io/badge/Docker-Compose-6B3E26?style=for-the-badge&logo=docker&logoColor=F8F1E1" alt="Docker Compose" />
+</p>
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+<p>
+  <a href="https://github.com/mubasshirahin/ToLet-Mama/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/mubasshirahin/ToLet-Mama/deploy.yml?branch=main&label=deploy&style=flat-square" alt="Deploy status" /></a>
+  <img src="https://img.shields.io/github/last-commit/mubasshirahin/ToLet-Mama?style=flat-square" alt="Last commit" />
+  <img src="https://img.shields.io/github/repo-size/mubasshirahin/ToLet-Mama?style=flat-square" alt="Repo size" />
+</p>
 
-3. Put your Google OAuth **Web application client ID** in `VITE_GOOGLE_CLIENT_ID` in `.env`. Google sign-in stays unavailable until a client ID is configured and `http://localhost:5173` is listed as an authorized JavaScript origin in Google Cloud Console. Compose passes that same ID to Laravel for server-side token verification.
-4. Start the app:
+[Features](#features) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api-overview) · [Deployment](#deployment)
 
-   ```powershell
-   docker compose up --build
-   ```
+</div>
 
-Open the frontend at `http://localhost:5173`; the Laravel API is at `http://localhost:8000`. The backend entrypoint runs migrations, creates the public upload link, and seeds repeatable local demo data. The checked-in `docker.env` uses local-only sample database credentials; replace them before deploying or exposing the services to a network.
+---
 
-Uploaded listing photos are JPG, PNG, or WebP, up to 5 MB each and 5 per listing. The API stores files on Laravel's public disk and listing records keep their URLs.
+## About
 
-## Demo accounts
+Finding a room in Dhaka usually means wall posters, phone calls and photos that don't match the flat. **To-Let Mama** puts the whole process in one place. Owners list a property with photos, rent and utility costs. Renters search, compare and save listings, message the owner, and book a viewing. Verification badges and listing reports help keep fake listings out.
 
-The local seeder creates one owner and four student accounts. Each seeded account uses the password `password`:
+## Features
 
-- Owner: `demo-owner@toletmama.local`
-- Students: `demo-student-1@toletmama.local` through `demo-student-4@toletmama.local`
+<table>
+<tr>
+<td width="50%" valign="top">
 
-The seeder is safe to run more than once and preserves existing users/listings. Demo credentials are for local development only.
+### For renters
+- **Smart discovery**: search by area, budget and amenities, with gender-specific listings
+- **Rent comparison** that includes utility costs, so the monthly total is clear up front
+- **Saved listings and saved searches** to come back to later
+- **Viewing appointments** requested directly from a listing
+- **Roommate matching** with a personal roommate profile
 
-## Useful commands
+</td>
+<td width="50%" valign="top">
+
+### For owners
+- **Listing editor** with up to 5 photos (JPG, PNG or WebP, 5 MB each), plus utility costs and map coordinates
+- **Server-side drafts**, so a half-finished listing is never lost
+- **Analytics dashboard** with monthly views and interested renters
+- **Appointment management**: confirm or decline viewing requests
+- **My Listings**: edit, update or remove properties
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Trust and safety
+- **Identity verification** with an admin review queue
+- **Listing reports** that moderators can review and resolve
+- **Role-based access** for owners, students and admins
+- **Token auth** with Laravel Sanctum, plus **Google sign-in**
+
+</td>
+<td width="50%" valign="top">
+
+### Experience
+- **Scroll-driven 3D landing page** built with Three.js and GSAP
+- **Messaging** with unread counts and notifications
+- **Light and dark themes**
+- **Mobile-first layout** with a bottom navigation bar
+- **Loading skeletons, empty states** and accessible shared UI components
+
+</td>
+</tr>
+</table>
+
+## Screenshots
+
+<div align="center">
+<table>
+<tr>
+<td><img src="docs/screenshots/hero.png" alt="Landing page hero" /></td>
+<td><img src="docs/screenshots/showcase.png" alt="3D city showcase section" /></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Landing</b>: search across Dhaka's neighbourhoods</sub></td>
+<td align="center"><sub><b>Showcase</b>: the scroll-animated 3D city</sub></td>
+</tr>
+</table>
+</div>
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | React 19, React Router 7, Vite 8, Tailwind CSS 4 |
+| **Motion and 3D** | Three.js, GSAP, Framer Motion |
+| **UI** | Custom component library (`src/components/ui`), Lucide icons |
+| **Backend** | Laravel 13 (PHP 8.4), Laravel Sanctum |
+| **Database** | MySQL 8 |
+| **Auth** | Email and password, Google OAuth (verified on the server) |
+| **DevOps** | Docker Compose, Nginx, GitHub Actions CI/CD |
+| **Tooling** | Oxlint, Laravel Pint, PHPUnit |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U([Renter / Owner / Admin]) --> FE
+
+    subgraph Client
+      FE[React 19 SPA<br/>Vite · Tailwind · Three.js]
+    end
+
+    subgraph Server
+      API[Laravel 13 REST API<br/>Sanctum auth]
+      ST[(Public disk<br/>listing photos)]
+      DB[(MySQL 8)]
+    end
+
+    G[[Google OAuth]]
+
+    FE -- "Axios /api" --> API
+    FE -- "ID token" --> G
+    API -- "verify token" --> G
+    API --> DB
+    API --> ST
+```
+
+## Getting started
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the Linux container engine running
+- *(Optional)* A Google OAuth **Web application client ID**, to enable Google sign-in
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/mubasshirahin/ToLet-Mama.git
+cd ToLet-Mama
+```
+
+### 2. Configure the environment
 
 ```powershell
+Copy-Item .env.example .env
+```
+
+Set `VITE_GOOGLE_CLIENT_ID` in `.env` to your Google client ID, and add `http://localhost:5173` as an authorized JavaScript origin in Google Cloud Console. Compose passes the same ID to Laravel for server-side token verification. Without it, the app works normally but Google sign-in is turned off.
+
+### 3. Start the app
+
+```bash
+docker compose up --build
+```
+
+| Service | URL |
+| --- | --- |
+| Frontend | http://localhost:5173 |
+| Laravel API | http://localhost:8000 |
+
+On startup, the backend entrypoint runs migrations, creates the public storage link and seeds repeatable demo data.
+
+> [!NOTE]
+> The checked-in `docker.env` contains **local-only** sample database credentials. Replace them before deploying or exposing the services to a network.
+
+### Demo accounts
+
+The seeder creates one owner and four students. Every demo account uses the password `password`.
+
+| Role | Email |
+| --- | --- |
+| Owner | `demo-owner@toletmama.local` |
+| Students | `demo-student-1@toletmama.local` … `demo-student-4@toletmama.local` |
+
+The seeder is safe to run more than once and keeps existing users and listings. The demo credentials are for local development only.
+
+### Useful commands
+
+```bash
 # Stop the app
 docker compose down
 
-# Run backend feature tests inside the backend container
+# Run backend feature tests
 docker compose exec backend php artisan test
 
-# Re-run the safe local demo seeder
+# Re-run the demo seeder
 docker compose exec backend php artisan db:seed --class=ListingSeeder
+
+# Lint the frontend
+npm run lint
 ```
 
-`backend/.env.example` is for running Laravel directly outside Compose. In the Compose setup, `docker.env` supplies backend and MySQL variables, while root `.env` supplies Vite's variables and the Google client ID.
+<details>
+<summary><b>Environment files explained</b></summary>
+
+| File | Used by | Purpose |
+| --- | --- | --- |
+| `.env` (root) | Vite, Compose | Frontend variables and the Google client ID |
+| `docker.env` | Compose | Backend and MySQL variables for the Docker setup |
+| `backend/.env.example` | Laravel | For running Laravel directly, outside Compose |
+
+</details>
+
+## Project structure
+
+```text
+ToLet-Mama/
+├── src/                      # React frontend
+│   ├── components/
+│   │   ├── 3d/               # Three.js scene, house builder, scroll timeline
+│   │   ├── ui/               # Shared UI library (Button, Modal, Toast, ...)
+│   │   └── *Page.jsx         # Route-level pages
+│   ├── lib/                  # API client and Google auth helpers
+│   └── theme/                # Light/dark theme provider
+├── backend/                  # Laravel 13 API
+│   ├── app/Http/Controllers/Api/
+│   ├── app/Models/
+│   ├── database/migrations/
+│   ├── database/seeders/
+│   └── routes/api.php
+├── docs/screenshots/         # README images
+├── docker-compose.yml        # Local development stack
+├── docker-compose.prod.yml   # Production stack
+└── .github/workflows/        # CI/CD deploy pipeline
+```
+
+## API overview
+
+All endpoints are under `/api`. Routes marked 🔒 need a Sanctum bearer token.
+
+<details>
+<summary><b>Show endpoints</b></summary>
+
+| Area | Method and endpoint |
+| --- | --- |
+| **Auth** | `POST /auth/register` · `POST /auth/login` · `POST /auth/google` · 🔒 `POST /auth/logout` · 🔒 `GET /auth/me` |
+| **Listings** | `GET /listings` · `GET /listings/{id}` · 🔒 `POST /listings` · 🔒 `PUT /listings/{id}` · 🔒 `DELETE /listings/{id}` |
+| **My listings** | 🔒 `GET /my/listings` · 🔒 `GET /my/listings/analytics` · 🔒 `GET/POST/DELETE /my/draft` |
+| **Favorites** | 🔒 `GET /favorites` · 🔒 `POST /favorites/{id}` · 🔒 `DELETE /favorites/{id}` |
+| **Insights** | 🔒 `POST /listings/{id}/view` · 🔒 `GET /listings/{id}/views/monthly` · 🔒 `GET /listings/{id}/interested` |
+| **Messages** | 🔒 `GET /messages` · 🔒 `GET /messages/{userId}` · 🔒 `POST /messages` · 🔒 `GET /messages/unread/count` |
+| **Appointments** | 🔒 `GET /appointments` · 🔒 `POST /listings/{id}/appointments` · 🔒 `PUT /appointments/{id}` |
+| **Roommates** | 🔒 `GET /roommates` · 🔒 `GET/PUT /roommates/profile` |
+| **Saved searches** | 🔒 `GET /saved-searches` · 🔒 `POST /saved-searches` · 🔒 `DELETE /saved-searches/{id}` |
+| **Notifications** | 🔒 `GET /notifications` · 🔒 `GET /notifications/unread/count` · 🔒 `POST /notifications/{id}/read` |
+| **Trust and safety** | 🔒 `POST /listings/{id}/reports` · 🔒 `POST /profile/verification` |
+| **Admin** | 🔒 `GET /admin/reports` · 🔒 `PUT /admin/reports/{id}` · 🔒 `GET /admin/verifications` · 🔒 `PUT /admin/verifications/{id}` |
+
+</details>
+
+## Deployment
+
+Every push to `main` triggers the [**Deploy to production**](.github/workflows/deploy.yml) workflow, which:
+
+1. Installs PHP 8.4 and the Composer dependencies (`--no-dev`, optimized autoloader)
+2. Builds the React app into `backend/public/app`
+3. Packages the runtime files into a single release archive
+4. Uploads it over SSH, then runs the migrations and `php artisan optimize` on the server
+
+## Author
+
+<table>
+<tr>
+<td align="center">
+<a href="https://github.com/mubasshirahin">
+<img src="https://github.com/mubasshirahin.png" width="90" alt="Mubasshir Ahin" /><br />
+<sub><b>Mubasshir Ahin</b></sub>
+</a>
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+If you find this project useful, consider giving it a ⭐
+
+</div>
