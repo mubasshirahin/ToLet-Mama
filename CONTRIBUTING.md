@@ -17,7 +17,7 @@ Follow [Getting started](README.md#getting-started). A single `docker compose up
 4. Open a pull request and fill in the template.
 
 > [!WARNING]
-> Every merge into `main` **deploys to production** automatically. Make sure migrations are safe to run with `--force`.
+> Every pull request must pass CI (lint, build and tests). When deployment is enabled, every merge into `main` **deploys to production** automatically, so make sure migrations are safe to run with `--force`.
 
 ## Code style
 
