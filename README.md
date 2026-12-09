@@ -370,14 +370,32 @@ Deployment is controlled by repository settings, not code. It runs only when the
 > [!NOTE]
 > The app was deployed to a university-provided server that has since been shut down, so `DEPLOY_ENABLED` is currently off and the deploy stage is skipped. CI still runs on every change.
 
-## Author
+## Authors
 
 <table>
 <tr>
-<td align="center">
+<td align="center" width="160">
 <a href="https://github.com/mubasshirahin">
 <img src="https://github.com/mubasshirahin.png" width="90" alt="Mubasshir Ahin" /><br />
 <sub><b>Mubasshir Ahin</b></sub>
+</a>
+</td>
+<td align="center" width="160">
+<a href="https://github.com/AmitDey108">
+<img src="https://github.com/AmitDey108.png" width="90" alt="Amit Dey" /><br />
+<sub><b>Amit Dey</b></sub>
+</a>
+</td>
+<td align="center" width="160">
+<a href="https://github.com/CodeWizard973">
+<img src="https://github.com/CodeWizard973.png" width="90" alt="Raiyan Yousuf Sami" /><br />
+<sub><b>Raiyan Yousuf Sami</b></sub>
+</a>
+</td>
+<td align="center" width="160">
+<a href="https://github.com/mdalamin39">
+<img src="https://github.com/mdalamin39.png" width="90" alt="Md Al Amin" /><br />
+<sub><b>Md Al Amin</b></sub>
 </a>
 </td>
 </tr>
