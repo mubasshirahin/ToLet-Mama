@@ -264,7 +264,9 @@ The seeder creates one owner and four students. Every demo account uses the pass
 | Role | Email |
 | --- | --- |
 | Owner | `demo-owner@toletmama.local` |
-| Students | `demo-student-1@toletmama.local` … `demo-student-4@toletmama.local` |
+| Students | `demo-student-1@toletmama.edu.bd` … `demo-student-4@toletmama.edu.bd` |
+
+The student accounts use an `.edu.bd` address, so they pass the university email check. Choose **Student** on the login page.
 
 The seeder is safe to run more than once and keeps existing users and listings. The demo credentials are for local development only.
 
