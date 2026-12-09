@@ -1,0 +1,154 @@
+name: CI/CD
+
+# CI runs on every push and pull request.
+# CD (deploy) runs only on main, only after CI passes, and only when the
+# repository variable DEPLOY_ENABLED is set to "true".
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- CI ----
+  frontend:
+    name: Frontend · lint & build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (Oxlint)
+        run: npm run lint
+
+      - name: Build React app into backend/public/app
+        run: npm run build
+        env:
+          VITE_API_URL: /api
+
+      - name: Verify SPA bundle exists
+        run: test -f backend/public/app/index.html
+
+      - name: Upload SPA bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: spa-bundle
+          path: backend/public/app
+          retention-days: 7
+
+  backend:
+    name: Backend · tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4"]
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, sqlite3, fileinfo
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ matrix.php }}-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-${{ matrix.php }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit (SQLite in-memory)
+        run: php artisan test
+
+  # ---------------------------------------------------------------- CD ----
+  deploy:
+    name: Deploy to production
+    needs: [frontend, backend]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+
+      - name: Install production PHP dependencies
+        working-directory: backend
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      # Reuse the bundle that CI already built and verified.
+      - name: Download SPA bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: spa-bundle
+          path: backend/public/app
+
+      - name: Create release archive
+        run: tar -czf release.tar.gz backend/vendor backend/public/app
+
+      - name: Set up SSH key
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > /tmp/deploy_key
+          chmod 600 /tmp/deploy_key
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload release archive
+        run: scp -i /tmp/deploy_key release.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:~/"
+
+      - name: Extract, migrate and optimize on server
+        run: >
+          ssh -i /tmp/deploy_key "$DEPLOY_USER@$DEPLOY_HOST"
+          "set -e &&
+          tar -xzf ~/release.tar.gz -C ~/laravel --strip-components=1 &&
+          chmod -R ug+w ~/laravel/storage ~/laravel/bootstrap/cache &&
+          cd ~/laravel &&
+          php artisan migrate --force &&
+          php artisan optimize &&
+          rm -f ~/release.tar.gz"
+
+      - name: Remove deploy key
+        if: always()
+        run: rm -f /tmp/deploy_key
