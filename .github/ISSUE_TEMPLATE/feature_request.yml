@@ -1,0 +1,28 @@
+name: ✨ Feature request
+description: Suggest an idea for To-Let Mama
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: for
+    attributes:
+      label: Who is this for?
+      options: [Students, Owners, Admins, Everyone]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      placeholder: As a student looking for a seat in Mirpur, I can't …
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

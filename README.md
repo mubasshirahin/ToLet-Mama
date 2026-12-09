@@ -4,10 +4,11 @@
 
 # To-Let Mama
 
-**The Dhaka rental authority: verified rooms, flats and tenants across the city.**
+**Verified rooms, seats and flats for bachelor students in Dhaka.**
 
-A full-stack rental marketplace that connects students and tenants with property owners,
-with a scroll-driven 3D landing experience, in-app messaging, viewing appointments and roommate matching.
+A full-stack rental platform built only for bachelor students in Dhaka, who sign in with their **university email**.
+It connects them with owners who rent to bachelors, and includes a scroll-driven 3D landing page,
+in-app messaging, viewing appointments and roommate matching.
 
 <p>
   <img src="https://img.shields.io/badge/React-19-2B1810?style=for-the-badge&logo=react&logoColor=F8F1E1" alt="React 19" />
@@ -27,7 +28,7 @@ with a scroll-driven 3D landing experience, in-app messaging, viewing appointmen
   <img src="https://img.shields.io/github/repo-size/mubasshirahin/ToLet-Mama?style=flat-square" alt="Repo size" />
 </p>
 
-[Features](#features) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api-overview) · [Deployment](#deployment)
+[About](#about) · [Features](#features) · [Screenshots](#screenshots) · [Design docs](#design-documentation) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api-overview) · [Deployment](#deployment)
 
 </div>
 
@@ -35,7 +36,24 @@ with a scroll-driven 3D landing experience, in-app messaging, viewing appointmen
 
 ## About
 
-Finding a room in Dhaka usually means wall posters, phone calls and photos that don't match the flat. **To-Let Mama** puts the whole process in one place. Owners list a property with photos, rent and utility costs. Renters search, compare and save listings, message the owner, and book a viewing. Verification badges and listing reports help keep fake listings out.
+Every year thousands of students move to Dhaka for university, and many landlords won't rent to bachelors. The places that do are advertised on wall posters, mixed in with family and commercial listings, and often come with hidden utility costs or fake photos.
+
+**To-Let Mama** is built only for this group. Students search, compare and save rooms, message owners, book viewings and find roommates. Owners who welcome bachelors list their properties with photos, rent and utility costs. Admins verify identities and remove fake listings.
+
+### Who it's for
+
+| | Student | Owner | Admin |
+| --- | --- | --- | --- |
+| **Who** | Bachelor students living in or moving to Dhaka | Landlords who rent to bachelors | Platform moderators |
+| **Sign-up** | 🎓 **University email required** (`.edu`, `.edu.bd`, `.ac.bd`…) | Any email | Admin flag |
+| **Can do** | Search, save, alerts, message, book viewings, roommate matching | List properties, manage viewings, analytics | Moderate reports, verify identities |
+
+> [!IMPORTANT]
+> **Student accounts need a university email address.** The rule is checked on the server for sign-up, login and Google sign-in, so a student registering with `name@gmail.com` is rejected. Owners can register with any email.
+
+### Coverage
+
+The platform is focused on Dhaka: Gulshan, Banani, Dhanmondi, Mirpur, Uttara, Mohammadpur, Bashundhara, Nilkhet and other areas near universities.
 
 ## Features
 
@@ -69,7 +87,8 @@ Finding a room in Dhaka usually means wall posters, phone calls and photos that 
 - **Identity verification** with an admin review queue
 - **Listing reports** that moderators can review and resolve
 - **Role-based access** for owners, students and admins
-- **Token auth** with Laravel Sanctum, plus **Google sign-in**
+- **University email check** for every student account
+- **Token auth** with Laravel Sanctum, plus **Google sign-in** verified on the server
 
 </td>
 <td width="50%" valign="top">
@@ -99,6 +118,69 @@ Finding a room in Dhaka usually means wall posters, phone calls and photos that 
 </tr>
 </table>
 </div>
+
+## Design documentation
+
+The [`docs/`](docs/README.md) folder contains the full software engineering documentation. Every diagram is written in Mermaid, so GitHub renders it inline, and each one is based on the real code.
+
+| | Document | Highlights |
+| --- | --- | --- |
+| 📋 | [Requirements (SRS)](docs/01-requirements.md) | 26 functional and 9 non-functional requirements, 13 business rules |
+| 🎭 | [Use cases](docs/02-use-cases.md) | Use case diagram, detailed specifications, user stories |
+| 🗄️ | [Database design](docs/03-database-design.md) | **ERD**, data dictionary, 3NF normalization, indexes |
+| 🧩 | [UML diagrams](docs/04-uml-diagrams.md) | **Class**, **sequence** (×5), **activity** (×2), **state machine** (×4) |
+| 🔀 | [Data flow diagrams](docs/05-data-flow-diagrams.md) | DFD Level 0, 1 and 2 |
+| 🏗️ | [Architecture](docs/06-architecture.md) | Layered architecture, **component** and **deployment** diagrams, CI/CD, security, RBAC |
+| 🔌 | [API reference](docs/07-api-reference.md) | 50+ REST endpoints with roles and error codes |
+| 🧪 | [Testing and plan](docs/08-testing-and-project-plan.md) | Test cases, traceability matrix, **Gantt chart** |
+
+<details>
+<summary><b>Preview: Entity Relationship Diagram</b></summary>
+
+```mermaid
+erDiagram
+    USERS ||--o{ LISTINGS : owns
+    USERS ||--o{ SAVED_LISTINGS : saves
+    LISTINGS ||--o{ SAVED_LISTINGS : "saved in"
+    USERS ||--o{ MESSAGES : "sends / receives"
+    LISTINGS |o--o{ MESSAGES : "is about"
+    USERS ||--o{ LISTING_APPOINTMENTS : "requests / hosts"
+    LISTINGS ||--o{ LISTING_APPOINTMENTS : "viewed in"
+    USERS ||--o{ LISTING_REPORTS : files
+    LISTINGS ||--o{ LISTING_REPORTS : "reported in"
+    LISTINGS ||--o{ LISTING_VIEWS : receives
+    USERS ||--o| ROOMMATE_PROFILES : has
+    USERS ||--o| LISTING_DRAFTS : drafts
+    USERS ||--o{ SAVED_SEARCHES : creates
+    USERS ||--o{ NOTIFICATIONS : receives
+```
+
+See the [full ERD with every attribute →](docs/03-database-design.md)
+
+</details>
+
+<details>
+<summary><b>Preview: student sign-up sequence</b></summary>
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant UI as React SPA
+    participant API as Laravel API
+    participant DB as MySQL
+    S->>UI: Sign up as Student
+    UI->>API: POST /api/auth/register
+    API->>API: isEduEmail(email)?
+    alt not a university email
+        API-->>UI: 422 university email required
+    else .edu / .ac.bd
+        API->>DB: INSERT user (bcrypt password)
+        API-->>UI: 201 user + Sanctum token
+    end
+```
+
+</details>
 
 ## Tech stack
 
@@ -182,7 +264,9 @@ The seeder creates one owner and four students. Every demo account uses the pass
 | Role | Email |
 | --- | --- |
 | Owner | `demo-owner@toletmama.local` |
-| Students | `demo-student-1@toletmama.local` … `demo-student-4@toletmama.local` |
+| Students | `demo-student-1@toletmama.edu.bd` … `demo-student-4@toletmama.edu.bd` |
+
+The student accounts use an `.edu.bd` address, so they pass the university email check. Choose **Student** on the login page.
 
 The seeder is safe to run more than once and keeps existing users and listings. The demo credentials are for local development only.
 
@@ -230,7 +314,8 @@ ToLet-Mama/
 │   ├── database/migrations/
 │   ├── database/seeders/
 │   └── routes/api.php
-├── docs/screenshots/         # README images
+├── docs/                     # SRS, ERD, UML, DFD, architecture, API docs
+│   └── screenshots/          # README images
 ├── docker-compose.yml        # Local development stack
 ├── docker-compose.prod.yml   # Production stack
 └── .github/workflows/        # CI/CD deploy pipeline
@@ -238,7 +323,7 @@ ToLet-Mama/
 
 ## API overview
 
-All endpoints are under `/api`. Routes marked 🔒 need a Sanctum bearer token.
+All endpoints are under `/api`. Routes marked 🔒 need a Sanctum bearer token. The [full API reference](docs/07-api-reference.md) lists roles, parameters and error codes for every endpoint.
 
 <details>
 <summary><b>Show endpoints</b></summary>
