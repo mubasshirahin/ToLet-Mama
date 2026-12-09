@@ -1,0 +1,46 @@
+name: 🐞 Bug report
+description: Something isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve To-Let Mama. Please fill in as much as you can.
+  - type: dropdown
+    id: role
+    attributes:
+      label: Account role
+      options: [Guest, Student, Owner, Admin]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Auth / sign-up, Listings, Search & filters, Messages, Viewings, Roommates, Notifications, Admin, UI / 3D landing, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs
